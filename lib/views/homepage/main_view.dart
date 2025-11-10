@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:practice1/bottomNavigation/category_view.dart';
-import 'package:practice1/bottomNavigation/favorite_view.dart';
-import 'package:practice1/bottomNavigation/home.dart';
-import 'package:practice1/bottomNavigation/setting_view.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../bottomNavigation/category_view.dart';
+import '../bottomNavigation/favorite_view.dart';
+import '../bottomNavigation/home.dart';
+import '../bottomNavigation/setting_view.dart';
+import 'drawer/buildDrawer.dart';
 
 class HomeViews extends StatefulWidget {
   String routeName = "/homepage";
@@ -15,11 +18,30 @@ class _HomeViewsState extends State<HomeViews> {
   int index = 0;
   var _page = [Home(), FavoriteView(), CategoryView(), SettingView()];
 
+  _logout() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.remove('token');
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: index == 1 ? Drawer() : null,
-      appBar: index == 1 ? AppBar(title: Text("Home")) : null,
+      drawer: index == 0 ? Drawer(child: myDrawer(context)) : null,
+      appBar: index == 0
+          ? AppBar(
+              actions: [
+                Icon(Icons.search_rounded),
+                SizedBox(width: 10),
+                InkWell(
+                  onTap: (){
+                    
+                  },
+                  child:Icon(Icons.notifications),
+                ),
+                
+                SizedBox(width: 10),
+              ],
+            )
+          : null,
       body: _page[index],
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
